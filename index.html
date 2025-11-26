@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Don’t Let the Shark Dry Up!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(180deg, #52b6ff, #004e92);
+      color: #ffffff;
+      transition: background 0.8s ease;
+    }
+
+    .dry-background {
+      background: linear-gradient(180deg, #f4d19b, #b37436);
+    }
+
+    .card {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 20px;
+      padding: 24px 22px 28px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(10px);
+      animation: card-load 0.6s ease-out;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      text-align: center;
+      opacity: 0.9;
+      margin-bottom: 18px;
+    }
+
+    .shark-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .shark-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 20%, #9be8ff, #0077b6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+      transition: background 0.6s ease, transform 0.3s ease, filter 0.4s ease;
+    }
+
+    .shark-icon {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* Ensures video fills the circle */
+      border-radius: 50%; /* Makes the video itself circular */
+      transition: transform 0.3s ease, filter 0.4s ease, opacity 0.4s ease;
+      
+    }
+
+    .status-text {
+      font-size: 0.9rem;
+      text-align: center;
+      opacity: 0.9;
+      min-height: 40px;
+    }
+    
+    .status-fade-in {
+      animation: fade-in 0.5s ease;
+    }
+
+    .dry .shark-circle {
+      background: radial-gradient(circle at 20% 10%, #ffe9c7, #b1732e);
+      filter: contrast(0.9) saturate(0.7);
+    }
+
+    .dry .shark-icon {
+      filter: grayscale(1);
+      opacity: 0.6;
+      transform: translateY(5px);
+    }
+
+    .dead .shark-icon {
+      transform: rotate(180deg) translateY(-10px);
+      filter: grayscale(1);
+      opacity: 0.5;
+    }
+    .dead .shark-circle {
+      background: #444;
+      box-shadow: inset 0 0 20px #000;
+    }
+
+    @keyframes celebrate {
+      50% { transform: scale(1.2) rotate(180deg); }
+      100% { transform: scale(1) rotate(360deg); }
+    }
+    .goal-achieved .shark-icon {
+      animation: celebrate 0.8s ease-in-out;
+    }
+
+    .danger {
+      color: #ffb3b3;
+      font-weight: 600;
+    }
+
+    .healthy-bob {
+      animation: swim-subtle 3s infinite ease-in-out;
+    }
+
+    .bar-label {
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      opacity: 0.9;
+    }
+
+    .water-bar {
+      position: relative;
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .water-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+      max-width: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #90e0ff, #00c2ff);
+      transition: width 0.4s ease;
+    }
+    
+    .water-fill.splash {
+      transform-origin: right;
+      animation: splash-effect 0.4s ease-out;
+    }
+
+    .water-fill.low {
+      background: linear-gradient(90deg, #ff7b7b, #ff3a3a);
+    }
+
+    .reminder {
+      font-size: 0.8rem;
+      margin-bottom: 18px;
+      opacity: 0.95;
+      line-height: 1.4;
+    }
+
+    .reminder strong {
+      font-weight: 700;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 600;
+      outline: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .drink-btn {
+      background: #00e1ff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    }
+
+    .drink-btn:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .drink-btn:active {
+      transform: translateY(0) scale(0.98);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .drink-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .reset-btn:hover .reset-icon {
+      display: inline-block; /* Needed for transform */
+      transform: rotate(-180deg);
+    }
+
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fefefe;
+    }
+    
+    .reset-icon {
+      display: inline-block;
+      transition: transform 0.4s ease;
+    }
+
+    .footer-text {
+      font-size: 0.75rem;
+      text-align: center;
+      opacity: 0.8;
+      margin-top: 4px;
+    }
+    
+    .footer-text.goal-text-animate {
+      animation: slide-up-fade-in 0.6s ease-out;
+    }
+
+    .footer-text span {
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    @keyframes gentle-bounce {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+      100% { transform: translateY(0); }
+    }
+
+    .thirsty {
+      animation: gentle-bounce 0.9s infinite;
+    }
+
+    .call-to-action {
+      animation: pulse 1.5s infinite;
+    }
+
+    .counter-pop {
+      display: inline-block;
+      transform-origin: center;
+      animation: pop-effect 0.3s ease-out;
+    }
+    @keyframes card-load {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 0.9; }
+    }
+
+    @keyframes swim-subtle {
+      0% { transform: translateX(-5px) rotate(-2deg); }
+      50% {
+        transform: translateX(5px) rotate(2deg);
+      }
+      100% { transform: translateX(-5px) rotate(-2deg); }
+    }
+
+    @keyframes splash-effect {
+      0%, 100% { transform: scaleX(1); }
+      50% { transform: scaleX(1.03); }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28); }
+      50% { transform: scale(1.05); box-shadow: 0 8px 20px rgba(0, 225, 255, 0.5); }
+      100% { transform: scale(1); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28); }
+    }
+
+    @keyframes pop-effect {
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes tick-down {
+      50% { transform: scaleX(0.995) translateX(-1px); filter: brightness(1.1); }
+      100% { transform: scaleX(1) translateX(0); filter: brightness(1); }
+    }
+
+    @keyframes slide-up-fade-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 480px) {
+      .card {
+        margin: 0 14px;
+        padding: 18px 16px 24px;
+      }
+      h1 { font-size: 1.5rem; }
+      .shark-circle { width: 110px; height: 110px; }
+      /* Hindi na kailangan ng font-size para sa video */
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Don’t Let Sharky Dry Up!</h1>
+    <p class="subtitle">Every sip you take keeps our shark friend safe and splashy.</p>
+
+    <div class="shark-wrapper">
+      <div id="sharkCircle" class="shark-circle">
+        <!-- Pinalitan ang div ng video tag -->
+        <video id="sharkIcon" class="shark-icon" src="sharky.mp4" autoplay loop muted playsinline>
+        </video>
+      </div>
+      <p id="statusText" class="status-text">
+        Sharky feels great! Keep drinking water. 💧
+      </p>
+    </div>
+
+    <div class="bar-label">
+      <span>Water for Sharky</span>
+      <span id="waterPercent">100%</span>
+    </div>
+    <div class="water-bar">
+      <div id="waterFill" class="water-fill"></div>
+    </div>
+
+    <p class="reminder">
+      Imagine: if <strong>you</strong> forget to drink water, Sharky starts to dry up too.
+      When you drink a glass of water in real life, click the button below to help Sharky!
+    </p>
+
+    <div class="btn-row">
+      <button class="drink-btn" id="drinkBtn">I drank water 💧</button> 
+      <button class="reset-btn" id="resetBtn">Start over <span class="reset-icon">↺</span></button>
+    </div>
+    <p class="footer-text" id="goalText">
+      Tip: Try to help Sharky at least <span>8 times</span> today (8 glasses of water!).
+    </p>
+    <p class="footer-text" id="drinkCounterText"></p>
+  </div>
+
+  <audio id="drinkSound" src="dranksound.mp3" preload="auto"></audio>
+  <audio id="resetSound" src="sounds/click.mp3" preload="auto"></audio>
+
+  <script>
+    (function() {
+      const MAX_WATER_LEVEL = 100;
+      const MIN_WATER_LEVEL = 0;
+      const WATER_PER_DRINK = 15;
+      const WATER_DECREASE_AMOUNT = 3;
+      const DECREASE_INTERVAL_MS = 12000;
+      const DANGER_THRESHOLD = 25;
+      const THIRSTY_THRESHOLD = 60;
+      const MAX_DRINKS = 8;
+      const LOCAL_STORAGE_KEY = 'sharkWaterLevel';
+      const LOCAL_STORAGE_DRINKS_KEY = 'sharkDrinkCount';
+
+      let savedLevel = localStorage.getItem(LOCAL_STORAGE_KEY);
+      let waterLevel = savedLevel ? parseInt(savedLevel, 10) : MAX_WATER_LEVEL;
+      let drinkCount = parseInt(localStorage.getItem(LOCAL_STORAGE_DRINKS_KEY) || '0', 10);
+      let timer;
+
+      const body = document.body;
+    const waterFill = document.getElementById("waterFill");
+    const waterPercent = document.getElementById("waterPercent");
+    const statusText = document.getElementById("statusText");
+    const sharkIcon = document.getElementById("sharkIcon");
+    const sharkCircle = document.getElementById("sharkCircle");
+    const drinkBtn = document.getElementById("drinkBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const drinkCounterText = document.getElementById("drinkCounterText");
+    const goalText = document.getElementById("goalText");
+    const drinkSound = document.getElementById("drinkSound");
+    const resetSound = document.getElementById("resetSound");
+
+    function saveProgress() {
+      localStorage.setItem(LOCAL_STORAGE_KEY, waterLevel);
+      localStorage.setItem(LOCAL_STORAGE_DRINKS_KEY, drinkCount);
+    }
+
+    function triggerAnimation(element, animationClass) {
+        element.classList.remove(animationClass);
+        void element.offsetWidth;
+        element.classList.add(animationClass);
+    }
+
+    function updateUI() {
+      waterLevel = Math.max(MIN_WATER_LEVEL, Math.min(waterLevel, MAX_WATER_LEVEL));
+
+      waterFill.style.width = waterLevel + "%";
+      waterPercent.textContent = waterLevel + "%";
+
+      if (drinkCount < MAX_DRINKS) {
+        drinkCounterText.innerHTML = `You've had <span id="drinkCountSpan">${drinkCount}</span> / ${MAX_DRINKS} glasses today. Keep it up!`;
+      } else {
+        drinkCounterText.innerHTML = `Goal reached! You had <span id="drinkCountSpan">${drinkCount}</span> / ${MAX_DRINKS} glasses.`;
+      }
+
+      goalText.classList.remove("goal-text-animate");
+      body.classList.remove("dry-background", "dry");
+      waterFill.classList.remove("low");
+      sharkCircle.classList.remove("thirsty", "dead", "healthy-bob"); 
+      drinkBtn.disabled = false;
+      drinkBtn.classList.remove("call-to-action");
+
+      if (waterLevel === MIN_WATER_LEVEL) {
+        body.classList.add("dry-background", "dry");
+        sharkCircle.classList.add("dead");
+        statusText.innerHTML = "<span class='danger'>Oh no! Sharky dried up. ☠️</span><br>Click 'Start Over' to revive him.";
+        stopTimer();
+        drinkBtn.disabled = true;
+      }
+      else if (drinkCount >= MAX_DRINKS) {
+        if (!sharkCircle.classList.contains("goal-achieved")) {
+            sharkCircle.classList.add("goal-achieved");
+        }
+        goalText.classList.add("goal-text-animate");
+        drinkBtn.disabled = true;
+        statusText.innerHTML = "Great job! You've helped Sharky enough for today. 🎉<br>See you tomorrow!";
+        stopTimer();
+        goalText.innerHTML = "You're a hydration hero! 🏆";
+      } 
+      else if (waterLevel <= DANGER_THRESHOLD) {
+        body.classList.add("dry-background", "dry");
+        waterFill.classList.add("low");
+        sharkCircle.classList.add("thirsty");
+        drinkBtn.classList.add("call-to-action");
+        statusText.innerHTML = "<span class='danger'>Sharky is drying up! 🥵</span><br>Drink some water and press the button!";
+      } 
+      else if (waterLevel <= THIRSTY_THRESHOLD) {
+        sharkCircle.classList.add("thirsty");
+        drinkBtn.classList.add("call-to-action");
+        statusText.textContent = "Sharky is a little thirsty. Time for a few sips!";
+      } 
+      else {
+        statusText.textContent = "Sharky feels great! Keep drinking water. 💧";
+        sharkCircle.classList.add("healthy-bob");
+        goalText.innerHTML = `Tip: Try to help Sharky at least <span>8 times</span> today (8 glasses of water!).`;
+      }
+
+      saveProgress(); // Save 
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (waterLevel > MIN_WATER_LEVEL) {
+          waterLevel -= WATER_DECREASE_AMOUNT;
+          triggerAnimation(waterFill, "tick-down");
+          updateUI();
+        }
+      }, DECREASE_INTERVAL_MS);
+    }
+
+    function stopTimer() {
+      clearInterval(timer);
+    }
+
+    drinkBtn.addEventListener("click", () => {
+      if (waterLevel > MIN_WATER_LEVEL && drinkCount < MAX_DRINKS) {
+        drinkCount++;
+        waterLevel += WATER_PER_DRINK;
+        drinkSound.currentTime = 0;
+        drinkSound.play();
+
+        triggerAnimation(statusText, "status-fade-in");
+        triggerAnimation(waterFill, "splash");
+        
+        const drinkCountSpan = document.getElementById("drinkCountSpan");
+        if (drinkCountSpan) {
+            triggerAnimation(drinkCountSpan, "counter-pop");
+        }
+        updateUI();
+        sharkIcon.style.transform = "translateY(-4px) scale(1.06)";
+        setTimeout(() => {
+          sharkIcon.style.transform = "";
+        }, 180);
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (waterLevel > MIN_WATER_LEVEL && drinkCount < MAX_DRINKS) {
+        if (!confirm("Are you sure you want to start over?")) {
+          return;
+        }
+      }
+      resetSound.currentTime = 0;
+      resetSound.play();
+
+      waterLevel = MIN_WATER_LEVEL;
+      updateUI();
+
+      setTimeout(() => {
+      waterLevel = MAX_WATER_LEVEL;
+      sharkCircle.classList.remove("goal-achieved");
+      drinkCount = 0;
+      triggerAnimation(statusText, "status-fade-in");
+      updateUI();
+      startTimer();
+      }, 50); // 50ms delay is enough
+    });
+
+    updateUI();
+    if (waterLevel > MIN_WATER_LEVEL && drinkCount < MAX_DRINKS) {
+      startTimer();
+    }
+  })();
+ </script>
+</body>
+</html>
